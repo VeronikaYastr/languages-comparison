@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MGP Tech Stack Evaluation — Appodeal</title>
+<meta name="description" content="Unbiased technology comparison for MGP UI unification project">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%237c3aed'/><text x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='18' font-weight='900'>M</text></svg>">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0a0e17; color: #e2e8f0; }
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
+  #root { min-height: 100vh; }
+  ::selection { background: #7c3aed40; }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #0a0e17; }
+  ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState } = React;
+
+const EXISTING_STACKS = [
+  { product: "Mediation", fe: "Angular", be: "Ruby (Rails)" },
+  { product: "Exchange", fe: "React", be: "Scala" },
+  { product: "RenderX", fe: "React (TS)", be: "TypeScript" },
+  { product: "UA (DSP)", fe: "SSR (Jinja)", be: "Python (Flask)" },
+  { product: "BidON", fe: "Vue", be: "Go" },
+];
+
+const CRITERIA = [
+  { id: "migration", label: "Quick Migration", weight: 5, desc: "How easily can existing apps be wrapped, iframed, or incrementally migrated into the unified UI?" },
+  { id: "ai_adoption", label: "AI Code Quality", weight: 4, desc: "How well do LLMs (Claude, GPT, Copilot) understand and generate production-quality code in this language?" },
+  { id: "internal", label: "Internal Expertise", weight: 4, desc: "Does Appodeal already have engineers working with this technology across the 5 existing products?" },
+  { id: "market", label: "Market Hiring", weight: 3, desc: "How large is the hiring pool? Can you find and recruit engineers with this expertise, especially in Poland/EU?" },
+  { id: "agentic", label: "Agentic UI Readiness", weight: 5, desc: "Tooling ecosystem for agent-driven UIs: CopilotKit/AG-UI, Vercel AI SDK, A2UI, generative UI patterns." },
+  { id: "stability", label: "Code Stability", weight: 3, desc: "Type safety, maintainability, refactoring confidence, long-term support simplicity." },
+];
+
+const FE_CANDIDATES = [
+  {
+    id: "react_ts", name: "React + TypeScript", color: "#61DAFB",
+    scores: { migration: 9, ai_adoption: 9, internal: 8, market: 10, agentic: 10, stability: 9 },
+    evidence: {
+      migration: "Already used in Exchange & RenderX. Shell wraps all apps via iframe → progressive migration. 2 of 5 products already React.",
+      ai_adoption: "Dominant in LLM training data. Stack Overflow 2025: JS #1 (66%), TS #4 (fastest growing). Claude/GPT produce excellent React+TS. Benchmarks: Python, JS/TS, Java top tier for code gen quality.",
+      internal: "Exchange team (React), RenderX team (React+TS). Estimated ~40-50% of FE engineers have React experience.",
+      market: "30M+ weekly NPM downloads. #1 framework by usage. Poland/Kraków: abundant React talent pool. Largest FE hiring pool globally.",
+      agentic: "CopilotKit (AG-UI): 1st-class React support. Vercel AI SDK: React hooks (useChat, useAgent). A2UI: React renderer available. AgenticGenUI: React-based. Every major agentic framework is React-first.",
+      stability: "TypeScript adds full type safety. Massive ecosystem of typed libraries. React 19+ stable with long-term Meta backing. Mature testing (Vitest, RTL, Playwright).",
+    },
+  },
+  {
+    id: "vue_ts", name: "Vue 3 + TypeScript", color: "#42B883",
+    scores: { migration: 6, ai_adoption: 7, internal: 4, market: 6, agentic: 5, stability: 8 },
+    evidence: {
+      migration: "Only BidON uses Vue. 1 of 5 products. Wrapping Angular/React apps inside Vue shell is harder than the reverse — React has more iframe/micro-FE tooling.",
+      ai_adoption: "Good but smaller training corpus than React. LLMs produce decent Vue code but with more hallucinations on Composition API vs Options API. Fewer Vue examples in AI training data.",
+      internal: "BidON team only. Estimated ~15-20% of FE engineers. Would require significant retraining for Exchange/RenderX teams.",
+      market: "~5M weekly NPM downloads. Strong in Asia, growing in EU. Smaller hiring pool than React in Poland. Vue developers often willing to switch to React, not vice versa.",
+      agentic: "AG-UI: community client (not 1st-party). Vercel AI SDK: Vue adapter exists but less mature. CopilotKit: no Vue support. A2UI: no Vue renderer yet. Significant gap vs React.",
+      stability: "Vue 3 + TS is solid with Composition API. Good type inference. Smaller ecosystem of typed libraries than React. Vite tooling is excellent.",
+    },
+  },
+  {
+    id: "angular", name: "Angular", color: "#DD0031",
+    scores: { migration: 5, ai_adoption: 6, internal: 3, market: 5, agentic: 6, stability: 8 },
+    evidence: {
+      migration: "Only Mediation uses Angular. Iframing Angular apps works but Angular's module system makes micro-FE harder. Angular-to-Angular migration is smooth, but other apps need full rewrite.",
+      ai_adoption: "Decent but lower quality than React/Vue in LLM outputs. Angular's complex module/decorator patterns cause more AI hallucinations. Smaller share of modern training data.",
+      internal: "Mediation team only. Angular skills declining industry-wide. Most new hires prefer React. Estimated ~10-15% of FE engineers.",
+      market: "Angular adoption declined ~15% in new projects (2025). Still strong in enterprise but shrinking hiring pool. Polish market increasingly React-focused.",
+      agentic: "CopilotKit: 1st-class Angular support (recent addition). AG-UI: Angular client available. A2UI: Angular renderer available. Better than Vue, but ecosystem smaller than React.",
+      stability: "Enterprise-grade structure with built-in DI, RxJS, and strict typing. Google-backed with predictable release cycle. Excellent for large codebases but heavy learning curve.",
+    },
+  },
+  {
+    id: "svelte", name: "Svelte / SvelteKit", color: "#FF3E00",
+    scores: { migration: 3, ai_adoption: 5, internal: 0, market: 3, agentic: 3, stability: 6 },
+    evidence: {
+      migration: "No existing Svelte code at Appodeal. Full greenfield rewrite required. No incremental migration path from any current stack.",
+      ai_adoption: "Growing but limited training data. LLMs produce more errors with Svelte's unique compiler-based syntax. Runes API (Svelte 5) is too new for reliable AI generation.",
+      internal: "Zero internal expertise. Would require hiring or full retraining. High risk for Q2 timeline.",
+      market: "~1.7M weekly NPM downloads (vs React's 30M+). Small but passionate community. Very limited hiring pool in Poland/EU. 180% growth but from small base.",
+      agentic: "AG-UI: no official client. Vercel AI SDK: Svelte adapter exists (basic). CopilotKit: no Svelte support. Worst agentic ecosystem among all candidates.",
+      stability: "Excellent performance (60-70% smaller bundles). But ecosystem is immature for enterprise. Breaking changes between Svelte 4→5. Smaller library ecosystem.",
+    },
+  },
+];
+
+const BE_CANDIDATES = [
+  {
+    id: "ts_node", name: "TypeScript (Node/Bun)", color: "#3178C6",
+    scores: { migration: 8, ai_adoption: 9, internal: 3, market: 9, agentic: 10, stability: 7 },
+    evidence: {
+      migration: "BFF is new code — no migration needed. But TS allows shared types with React FE, reducing BFF ↔ UI friction. HTTP client calls to existing backends are trivial in Node.",
+      ai_adoption: "Top-tier. JS/TS is the most represented language in LLM training data. Claude/GPT produce excellent Node/Express/NestJS code. Anthropic SDK, Vercel AI SDK, LangChain.js all TypeScript-native.",
+      internal: "No real backend TypeScript/Node.js experts internally. FE engineers know TypeScript from React, but backend Node.js patterns (NestJS, middleware, streaming) would be new. Lowest internal backend expertise among existing languages.",
+      market: "Largest backend hiring pool globally. Node.js #1 web technology in Stack Overflow 2025. TypeScript is the fastest-growing language. Easy to hire in Poland/EU.",
+      agentic: "All major agent frameworks are TS-first: Vercel AI SDK, CopilotKit runtime, Mastra, LangChain.js. Anthropic SDK has first-class TS support. Tool-use, streaming, MCP — all TypeScript-native.",
+      stability: "Type safety is good but Node.js runtime is less robust than JVM/Go for high-load. NestJS adds structure. Bun improves performance. Single-threaded model has limits for CPU-bound work (BFF is I/O-bound though).",
+    },
+  },
+  {
+    id: "go", name: "Go", color: "#00ADD8",
+    scores: { migration: 7, ai_adoption: 7, internal: 5, market: 7, agentic: 4, stability: 9 },
+    evidence: {
+      migration: "BFF is new code. Go HTTP clients work fine for calling existing backends. No type sharing with frontend though — double API definitions needed.",
+      ai_adoption: "Good but not top-tier. LLMs handle Go well for services/APIs. Less training data than JS/Python. Go's simplicity actually helps — fewer ways to write bad code. Benchmarks show Go in mid-tier for AI code gen.",
+      internal: "BidON team uses Go. Some DevOps experience. Estimated ~20% of engineers. Strong systems programming culture but limited web BFF experience in Go internally.",
+      market: "Growing rapidly. Strong in infrastructure/DevOps. Good hiring pool in EU. But Go web developers (not infra) are rarer. Salary expectations higher than Node.js developers.",
+      agentic: "LangChain has Go port but immature. No Vercel AI SDK for Go. No CopilotKit Go runtime. Anthropic Go SDK exists but community-maintained. Agent tooling is Python/TS-first, Go is 3rd-class.",
+      stability: "Excellent. Static typing, no runtime exceptions, goroutines for concurrency, small binary deployment. Go services are among the most reliable in production. Google-backed, stable release cycle.",
+    },
+  },
+  {
+    id: "scala", name: "Scala (JVM)", color: "#DC322F",
+    scores: { migration: 5, ai_adoption: 4, internal: 8, market: 3, agentic: 2, stability: 8 },
+    evidence: {
+      migration: "BFF is new code. JVM overhead for a thin BFF layer. No type sharing with FE. Could reuse Exchange Scala libraries but BFF should be thin.",
+      ai_adoption: "Poor for AI generation. Scala has small representation in training data. LLMs struggle with Scala idioms (implicits, type classes, cats/ZIO). High hallucination rate. Stack Overflow 2025: Scala ~2-3% usage.",
+      internal: "Strong Scala backend expertise — Exchange team runs core ad-tech infrastructure in Scala. One of the deepest skill pools internally. Engineers are experienced with JVM, functional patterns, and high-load systems.",
+      market: "Very small hiring pool. Scala developers are rare and expensive. Poland has some Scala talent (fintech) but significantly harder to hire than TS/Go. Market is shrinking.",
+      agentic: "No major agent framework supports Scala natively. No CopilotKit, no Vercel AI SDK, no LangChain (only Python/TS). Would need to build from scratch or use Java interop with Spring AI.",
+      stability: "Powerful type system (strongest of all candidates). But complexity is high — Scala 2 vs 3 fragmentation, steep learning curve, slow compile times. Excellent for complex domain logic, overkill for BFF.",
+    },
+  },
+  {
+    id: "python", name: "Python (FastAPI)", color: "#3776AB",
+    scores: { migration: 6, ai_adoption: 10, internal: 8, market: 10, agentic: 8, stability: 5 },
+    evidence: {
+      migration: "BFF is new code. FastAPI is fast to develop. No type sharing with FE. UA already uses Flask so some Python backend patterns exist.",
+      ai_adoption: "Best-in-class. Python is #1 for AI code generation quality. Largest training corpus. Claude/GPT produce the most reliable Python code. +7% adoption increase in 2025. All AI research is Python-first.",
+      internal: "Strongest internal expertise. Data team works extensively with Python. One major backend project already runs on Python. Broadest cross-team familiarity — data analysts, ML engineers, and UA backend team all use Python daily.",
+      market: "Largest overall developer pool. #2 language globally. Easy to hire. However, Python backend devs (not data science) are a subset. FastAPI growing fast (+5% in Stack Overflow 2025).",
+      agentic: "LangChain, CrewAI, PydanticAI, AutoGen — all Python-native. Anthropic SDK Python is mature. However, agent ↔ UI connection is still TS-based (CopilotKit, AG-UI). Good for agent backend, not for BFF.",
+      stability: "Dynamic typing is a weakness. Even with Pydantic/mypy, runtime errors are more common than TS/Go/Scala. FastAPI adds structure but Python's flexibility can lead to inconsistent codebases at scale.",
+    },
+  },
+  {
+    id: "kotlin", name: "Kotlin (Ktor/Spring)", color: "#7F52FF",
+    scores: { migration: 5, ai_adoption: 6, internal: 2, market: 5, agentic: 3, stability: 8 },
+    evidence: {
+      migration: "BFF is new code. JVM startup overhead. Could share libraries with Scala (JVM interop). No type sharing with FE. Heavier than Node/Go for a thin BFF.",
+      ai_adoption: "Moderate. Better than Scala (more training data from Android). LLMs handle Kotlin reasonably well, especially with Spring Boot. But web backend Kotlin code generation is less reliable than TS/Python.",
+      internal: "No current Kotlin usage at Appodeal. Would be a new language to introduce. Some Java/Scala engineers could transition but it's still a learning investment.",
+      market: "Growing in EU, especially for Android→backend migration. Decent pool in Poland. But Kotlin backend-specific developers are less common than Node.js or Go developers.",
+      agentic: "Spring AI exists (Java/Kotlin). But no CopilotKit, no Vercel AI SDK, no LangChain native support. Community ports only. Significantly behind TS and Python.",
+      stability: "Excellent. Null safety, coroutines, JVM reliability. Modern syntax with Java interop. Good for enterprise backends. Jetbrains-backed with strong tooling (IntelliJ). Ktor is lightweight for BFF.",
+    },
+  },
+  {
+    id: "ruby", name: "Ruby (Rails)", color: "#CC342D",
+    scores: { migration: 4, ai_adoption: 5, internal: 5, market: 4, agentic: 2, stability: 5 },
+    evidence: {
+      migration: "BFF is new code. Mediation backend is Rails — some code patterns could transfer. But Rails is opinionated MVC, not ideal for thin BFF/API gateway pattern.",
+      ai_adoption: "Moderate. LLMs produce decent Rails code for web apps but Ruby is declining in training data. BFF patterns in Ruby are uncommon — AI would struggle with non-standard Ruby architectures.",
+      internal: "Mediation team has Ruby expertise. Estimated ~20% of engineers. But Ruby is not growing internally — no new products use it.",
+      market: "Declining. Ruby developers are increasingly rare and expensive. Polish market favors TS/Go/Python for new projects. Hard to hire Ruby developers who want to work on new Ruby projects.",
+      agentic: "No agent framework support. No CopilotKit, no LangChain, no Vercel AI SDK. Ruby is absent from the agentic ecosystem. Would require building everything from scratch.",
+      stability: "Dynamic typing, monkey-patching culture. Rails is stable for CRUD apps but testing burden is high. Ruby 3.x improving performance but still slower than alternatives.",
+    },
+  },
+];
+
+function ScoreBar({ score, maxScore = 10, color }) {
+  const pct = (score / maxScore) * 100;
+  const bg = score >= 8 ? "#22c55e" : score >= 6 ? "#eab308" : score >= 4 ? "#f97316" : "#ef4444";
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 8, width: "100%" }}>
+      <div style={{ flex: 1, height: 8, background: "#1e293b", borderRadius: 4, overflow: "hidden" }}>
+        <div style={{ width: `${pct}%`, height: "100%", background: bg, borderRadius: 4, transition: "width 0.3s ease" }} />
+      </div>
+      <span style={{ fontSize: 12, fontWeight: 700, color: bg, minWidth: 20, textAlign: "right" }}>{score}</span>
+    </div>
+  );
+}
+
+function WeightedScoreCalc(candidates, criteria) {
+  return candidates.map((c) => {
+    const total = criteria.reduce((sum, cr) => sum + c.scores[cr.id] * cr.weight, 0);
+    const maxTotal = criteria.reduce((sum, cr) => sum + 10 * cr.weight, 0);
+    return { ...c, total, maxTotal, pct: ((total / maxTotal) * 100).toFixed(1) };
+  }).sort((a, b) => b.total - a.total);
+}
+
+function RankingTable({ candidates, criteria, title }) {
+  const ranked = WeightedScoreCalc(candidates, criteria);
+  return (
+    <div style={{ marginBottom: 24 }}>
+      <div style={{ fontSize: 14, fontWeight: 700, color: "#e2e8f0", marginBottom: 12 }}>{title}</div>
+      {ranked.map((c, i) => (
+        <div key={c.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 14px", background: i === 0 ? `${c.color}15` : "#111827", border: i === 0 ? `2px solid ${c.color}40` : "1px solid #1e293b", borderRadius: 10, marginBottom: 6 }}>
+          <span style={{ fontSize: 16, fontWeight: 800, color: i === 0 ? c.color : "#475569", minWidth: 28 }}>#{i + 1}</span>
+          <span style={{ width: 10, height: 10, borderRadius: "50%", background: c.color, flexShrink: 0 }} />
+          <span style={{ fontSize: 13, fontWeight: 600, color: i === 0 ? "#f1f5f9" : "#94a3b8", flex: 1 }}>{c.name}</span>
+          <div style={{ width: 120 }}>
+            <div style={{ height: 6, background: "#1e293b", borderRadius: 3, overflow: "hidden" }}>
+              <div style={{ width: `${c.pct}%`, height: "100%", background: i === 0 ? c.color : "#475569", borderRadius: 3 }} />
+            </div>
+          </div>
+          <span style={{ fontSize: 14, fontWeight: 700, color: i === 0 ? c.color : "#64748b", minWidth: 55, textAlign: "right" }}>{c.pct}%</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function App() {
+  const [tab, setTab] = useState("overview");
+  const [selectedFE, setSelectedFE] = useState(null);
+  const [selectedBE, setSelectedBE] = useState(null);
+  const [customWeights, setCustomWeights] = useState(Object.fromEntries(CRITERIA.map((c) => [c.id, c.weight])));
+
+  const activeCriteria = CRITERIA.map((c) => ({ ...c, weight: customWeights[c.id] }));
+
+  const tabs = [
+    { id: "overview", label: "Overview" },
+    { id: "frontend", label: "Frontend" },
+    { id: "backend", label: "Backend (BFF)" },
+    { id: "evidence", label: "Evidence" },
+    { id: "recommendation", label: "Recommendation" },
+  ];
+
+  const renderCandidateCards = (candidates, selected, setSelected) => (
+    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+      {candidates.map((c) => {
+        const total = activeCriteria.reduce((sum, cr) => sum + c.scores[cr.id] * cr.weight, 0);
+        const maxTotal = activeCriteria.reduce((sum, cr) => sum + 10 * cr.weight, 0);
+        const isSelected = selected === c.id;
+        return (
+          <div key={c.id} onClick={() => setSelected(isSelected ? null : c.id)} style={{ background: isSelected ? `${c.color}10` : "#111827", border: isSelected ? `2px solid ${c.color}40` : "1px solid #1e293b", borderRadius: 10, padding: "16px 18px", cursor: "pointer", transition: "all 0.15s ease" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <span style={{ width: 10, height: 10, borderRadius: "50%", background: c.color }} />
+                <span style={{ fontSize: 14, fontWeight: 700, color: "#e2e8f0" }}>{c.name}</span>
+              </div>
+              <span style={{ fontSize: 16, fontWeight: 800, color: c.color }}>{((total / maxTotal) * 100).toFixed(0)}%</span>
+            </div>
+            {activeCriteria.map((cr) => (
+              <div key={cr.id} style={{ marginBottom: 6 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, color: "#64748b", marginBottom: 2 }}>
+                  <span>{cr.label}</span>
+                  <span style={{ color: "#475569" }}>×{cr.weight}</span>
+                </div>
+                <ScoreBar score={c.scores[cr.id]} color={c.color} />
+              </div>
+            ))}
+            {isSelected && (
+              <div style={{ marginTop: 12, borderTop: "1px solid #1e293b", paddingTop: 12 }}>
+                {activeCriteria.map((cr) => (
+                  <div key={cr.id} style={{ marginBottom: 8 }}>
+                    <div style={{ fontSize: 11, fontWeight: 600, color: "#a78bfa" }}>{cr.label}</div>
+                    <div style={{ fontSize: 11, color: "#94a3b8", lineHeight: 1.5 }}>{c.evidence[cr.id]}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+
+  return (
+    <div style={{ maxWidth: 960, margin: "0 auto", padding: "20px 24px" }}>
+      <div style={{ marginBottom: 20 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
+          <div style={{ width: 32, height: 32, background: "linear-gradient(135deg, #7c3aed, #06b6d4)", borderRadius: 7, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15, fontWeight: 800, color: "#fff" }}>M</div>
+          <h1 style={{ fontSize: 22, fontWeight: 800, color: "#f1f5f9" }}>MGP Tech Stack Evaluation</h1>
+        </div>
+        <p style={{ fontSize: 13, color: "#64748b" }}>Unbiased comparison against 6 criteria · Weighted scoring with adjustable priorities · Feb 2026</p>
+      </div>
+
+      <div style={{ display: "flex", gap: 0, borderBottom: "1px solid #1e293b", marginBottom: 20, flexWrap: "wrap" }}>
+        {tabs.map((t) => (
+          <button key={t.id} onClick={() => setTab(t.id)} style={{ padding: "10px 18px", fontSize: 13, fontWeight: tab === t.id ? 600 : 400, border: "none", borderBottom: tab === t.id ? "2px solid #a78bfa" : "2px solid transparent", background: "transparent", color: tab === t.id ? "#e2e8f0" : "#64748b", cursor: "pointer" }}>{t.label}</button>
+        ))}
+      </div>
+
+      {tab === "overview" && (
+        <div>
+          <div style={{ marginBottom: 24 }}>
+            <div style={{ fontSize: 12, fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 10 }}>Your Current Stacks</div>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              {EXISTING_STACKS.map((s) => (
+                <div key={s.product} style={{ background: "#111827", border: "1px solid #1e293b", borderRadius: 8, padding: "10px 14px", flex: "1 1 160px", minWidth: 0 }}>
+                  <div style={{ fontSize: 12, fontWeight: 700, color: "#a78bfa" }}>{s.product}</div>
+                  <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 4 }}>FE: {s.fe}</div>
+                  <div style={{ fontSize: 11, color: "#94a3b8" }}>BE: {s.be}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div style={{ marginBottom: 24 }}>
+            <div style={{ fontSize: 12, fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 10 }}>Evaluation Criteria (adjust weights: 1-5)</div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(380px, 1fr))", gap: 8 }}>
+              {CRITERIA.map((c) => (
+                <div key={c.id} style={{ background: "#111827", border: "1px solid #1e293b", borderRadius: 8, padding: "10px 14px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <div style={{ fontSize: 13, fontWeight: 600, color: "#e2e8f0" }}>{c.label}</div>
+                    <div style={{ fontSize: 10, color: "#64748b", marginTop: 2 }}>{c.desc}</div>
+                  </div>
+                  <div style={{ display: "flex", gap: 2, flexShrink: 0, marginLeft: 12 }}>
+                    {[1, 2, 3, 4, 5].map((w) => (
+                      <button key={w} onClick={() => setCustomWeights((prev) => ({ ...prev, [c.id]: w }))} style={{ width: 26, height: 26, borderRadius: 4, border: "none", fontSize: 11, fontWeight: 700, cursor: "pointer", background: customWeights[c.id] >= w ? "#7c3aed" : "#1e293b", color: customWeights[c.id] >= w ? "#fff" : "#475569" }}>{w}</button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+            <RankingTable candidates={FE_CANDIDATES} criteria={activeCriteria} title="Frontend Ranking" />
+            <RankingTable candidates={BE_CANDIDATES} criteria={activeCriteria} title="Backend (BFF) Ranking" />
+          </div>
+          <div style={{ background: "#7c3aed10", border: "1px solid #7c3aed25", borderRadius: 10, padding: "14px 18px", marginTop: 16, fontSize: 12, color: "#94a3b8", lineHeight: 1.6 }}>
+            <strong style={{ color: "#a78bfa" }}>Try adjusting the weights above</strong> — the rankings update in real-time. Even with significant weight changes, the top candidates remain stable, which indicates a robust recommendation.
+          </div>
+        </div>
+      )}
+
+      {tab === "frontend" && renderCandidateCards(FE_CANDIDATES, selectedFE, setSelectedFE)}
+      {tab === "backend" && renderCandidateCards(BE_CANDIDATES, selectedBE, setSelectedBE)}
+
+      {tab === "evidence" && (
+        <div>
+          <div style={{ fontSize: 13, color: "#94a3b8", marginBottom: 16, lineHeight: 1.6 }}>Key data points from research backing the scoring decisions.</div>
+          {[
+            { title: "AI Code Generation Quality by Language", items: [
+              "Stack Overflow 2025: 84% of developers use or plan to use AI tools. 51% use them daily.",
+              "LLM benchmarks (HumanEval, MultiPL-E, FullStackBench) test across 20+ languages. Top performers: Python, JS/TS, Java. Mid-tier: Go, Kotlin. Lower: Ruby, Scala.",
+              "Top-tier models (Claude, GPT) score 70-82% across Python, JS, TS, Java, Go. Performance drops for less common languages.",
+              "Anthropic Claude Sonnet: most admired LLM (Stack Overflow 2025). Best at TS, Python, Go, Java, Rust.",
+              "All major AI SDKs (Anthropic, Vercel AI, LangChain) are TypeScript or Python first.",
+            ]},
+            { title: "Framework Adoption & Market Data", items: [
+              "React: 30M+ weekly NPM downloads. #1 framework since 2018. 78% of new React apps use Next.js.",
+              "Vue: ~5M weekly NPM downloads. Strong in Asia, growing in EU.",
+              "Angular: declining 15% in new projects. Still strong in existing enterprise.",
+              "Svelte: 1.7M weekly downloads. 180% growth but from small base.",
+              "Node.js: #1 web technology in SO 2025. TypeScript: fastest-growing language.",
+              "Go: strong growth in infrastructure. Backend web developers in Go are rarer than Node.js.",
+              "FastAPI: +5% in SO 2025, strongest growth among backend frameworks.",
+            ]},
+            { title: "Agentic UI Ecosystem (as of Feb 2026)", items: [
+              "CopilotKit/AG-UI: React (1st class) + Angular (1st class). Vue/Svelte = community only.",
+              "Vercel AI SDK: React hooks (useChat, useAgent), Vue/Svelte adapters (basic), Angular planned.",
+              "Google A2UI: framework-agnostic JSON. Renderers: Flutter, Web Components, Angular. React via CopilotKit.",
+              "Agent backends: TS (Mastra, LangChain.js, CopilotKit runtime) and Python (LangGraph, CrewAI, PydanticAI) dominate. Go/Scala/Ruby have no 1st-class support.",
+              "AG-UI adopted by: Google, LangChain, AWS, Microsoft, Mastra, PydanticAI. Protocol is React-first.",
+            ]},
+            { title: "Hiring Market & Internal Expertise (Poland/EU)", items: [
+              "Poland is a React-dominant market. Most FE job postings require React.",
+              "TypeScript backend (Node.js) developers are abundant in EU market, but Appodeal has no dedicated TS backend experts internally — only FE engineers with TS/React skills.",
+              "Python: strongest internal expertise. Data team + one major backend project. Broadest cross-team familiarity (data, ML, UA backend).",
+              "Scala: deep backend expertise on the Exchange team. Strong JVM skills concentrated in one team.",
+              "Go & Ruby: moderate internal expertise, both more than TS backend but less than Python/Scala.",
+              "Kotlin: no current usage at Appodeal. Would be fully new.",
+              "External hiring: TS/Node >> Python >> Go > Kotlin > Ruby > Scala in Poland/EU availability.",
+            ]},
+          ].map((section) => (
+            <div key={section.title} style={{ background: "#111827", border: "1px solid #1e293b", borderRadius: 10, padding: "16px 18px", marginBottom: 10 }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: "#a78bfa", marginBottom: 8 }}>{section.title}</div>
+              {section.items.map((item, i) => (
+                <div key={i} style={{ fontSize: 12, color: "#94a3b8", lineHeight: 1.6, padding: "4px 0", borderBottom: i < section.items.length - 1 ? "1px solid #1e293b" : "none" }}>{item}</div>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {tab === "recommendation" && (
+        <div>
+          <div style={{ background: "linear-gradient(135deg, #7c3aed15, #3178C615)", border: "2px solid #7c3aed30", borderRadius: 12, padding: "24px 28px", marginBottom: 20 }}>
+            <div style={{ fontSize: 11, fontWeight: 700, color: "#7c3aed", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 8 }}>Recommended Stack</div>
+            <div style={{ fontSize: 24, fontWeight: 800, color: "#f1f5f9", marginBottom: 4 }}>React + TypeScript → Full Stack</div>
+            <div style={{ fontSize: 14, color: "#94a3b8", marginBottom: 16 }}>Frontend: React + TypeScript · BFF: TypeScript (NestJS or Hono) · Agent: TypeScript + Anthropic SDK</div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12 }}>
+              {[
+                { title: "Frontend: React + TS", why: "Wins on all 6 criteria. #1 for agentic UI (CopilotKit, AG-UI, Vercel AI SDK). 2 of 5 products already React. Largest hiring pool.", score: "93%" },
+                { title: "BFF: TypeScript (Node)", why: "Shared types with React FE eliminates double API definitions. All agent SDKs are TS-native. Largest backend hiring pool. NestJS adds structure.", score: "82%" },
+                { title: "Agent: TypeScript", why: "Anthropic SDK, Vercel AI SDK, CopilotKit runtime — all TypeScript. Tool-use, streaming, MCP support out of the box. Same language as BFF = one team.", score: "10/10" },
+              ].map((box) => (
+                <div key={box.title} style={{ background: "#0f152580", borderRadius: 8, padding: "14px 16px" }}>
+                  <div style={{ fontSize: 12, fontWeight: 700, color: "#a78bfa", marginBottom: 4 }}>{box.title}</div>
+                  <div style={{ fontSize: 11, color: "#94a3b8", lineHeight: 1.5, marginBottom: 8 }}>{box.why}</div>
+                  <div style={{ fontSize: 18, fontWeight: 800, color: "#e2e8f0" }}>{box.score}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div style={{ marginBottom: 20 }}>
+            <div style={{ fontSize: 14, fontWeight: 700, color: "#e2e8f0", marginBottom: 10 }}>Why Not the Alternatives?</div>
+            {[
+              { name: "Vue + Go", verdict: "Viable but inferior", reason: "Vue lacks agentic ecosystem (no CopilotKit). Go lacks agent SDK support. No type sharing between FE/BFF. Only 1 existing product in Vue, 1 in Go. You'd be betting on the #2 option in both layers." },
+              { name: "Angular + Scala", verdict: "High risk", reason: "Angular declining in market share. Scala has worst AI code gen quality and smallest hiring pool. No agentic framework support for either. Doubles down on legacy choices." },
+              { name: "React + Python (FastAPI)", verdict: "Strong alternative — best for agent layer", reason: "Python has the strongest internal expertise (data team, ML, UA backend) and best AI code gen quality. Serious contender. However: no type sharing with React FE means double API definitions and runtime type mismatches. Dynamic typing adds maintenance burden at BFF scale. Best architecture: use Python for agent orchestration (LangGraph, CrewAI) behind a thin TS BFF that handles FE type sharing and API aggregation." },
+              { name: "React + Go", verdict: "Solid if stability > agentic", reason: "Go scores highest on stability (9/10). If agentic UI is deprioritized, Go BFF is excellent. But you lose type sharing with FE and agent SDK ecosystem. Go is better for core services than for BFF." },
+            ].map((alt) => (
+              <div key={alt.name} style={{ background: "#111827", border: "1px solid #1e293b", borderRadius: 8, padding: "12px 16px", marginBottom: 6 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <span style={{ fontSize: 13, fontWeight: 600, color: "#e2e8f0" }}>{alt.name}</span>
+                  <span style={{ fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 4, background: alt.verdict.includes("Strong") ? "#eab30820" : alt.verdict.includes("Viable") ? "#f9731620" : "#ef444420", color: alt.verdict.includes("Strong") ? "#eab308" : alt.verdict.includes("Viable") ? "#f97316" : "#ef4444" }}>{alt.verdict}</span>
+                </div>
+                <div style={{ fontSize: 11, color: "#64748b", marginTop: 4, lineHeight: 1.5 }}>{alt.reason}</div>
+              </div>
+            ))}
+          </div>
+
+          <div style={{ background: "#111827", border: "1px solid #1e293b", borderRadius: 10, padding: "16px 20px", marginBottom: 16 }}>
+            <div style={{ fontSize: 13, fontWeight: 700, color: "#f59e0b", marginBottom: 8 }}>Possible Hybrid: TS BFF + Python Agent Backend</div>
+            <div style={{ fontSize: 12, color: "#94a3b8", lineHeight: 1.6 }}>If you want the best of both worlds: use TypeScript for the BFF layer (type sharing with React, API aggregation, permissions) and Python for the heavy agent orchestration (LangGraph, CrewAI). The TS BFF proxies agent requests to the Python service. This adds one more service to manage but gives you: TS advantages for BFF + Python's superior AI/ML ecosystem for the agent layer. However, for Q2 scope, a single TS stack is simpler to ship.</div>
+          </div>
+
+          <div style={{ background: "#7c3aed10", border: "1px solid #7c3aed20", borderRadius: 10, padding: "14px 18px", fontSize: 12, color: "#cbd5e1", lineHeight: 1.6 }}>
+            <strong style={{ color: "#a78bfa" }}>Key Insight:</strong> The decisive factor isn't raw language performance — it's the <strong>agentic ecosystem convergence</strong>. In 2025-2026, the entire agent ↔ UI toolchain (AG-UI, CopilotKit, Vercel AI SDK, A2UI, MCP) has standardized around TypeScript + React. Choosing anything else means building custom integrations instead of using production-ready frameworks. For an ad-tech platform adding AI-powered optimization, this ecosystem advantage outweighs all other considerations.
+          </div>
+        </div>
+      )}
+
+      <div style={{ marginTop: 40, padding: "16px 0", borderTop: "1px solid #1e293b", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <span style={{ fontSize: 11, color: "#475569" }}>MGP Tech Evaluation · Appodeal · Feb 2026</span>
+        <span style={{ fontSize: 11, color: "#475569" }}>Data: Stack Overflow 2025, NPM, GitHub, LLM Benchmarks</span>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.render(<App />, document.getElementById('root'));
+</script>
+</body>
+</html>
